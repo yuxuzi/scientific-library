@@ -1,0 +1,7 @@
+contract = 1
+id = "scientific-library"
+name = "Scientific Python library"
+description = "A typed src-layout library for numerical code: NumPy, numpydoc docstrings, doctests, Hypothesis property tests, and MkDocs docs with a strict build, on uv."
+version = "1.0.0"
+categories = ["library", "data"]
+keywords = ["numpy", "numpydoc", "hypothesis", "doctest", "mkdocs", "typed", "scientific", "uv", "library"]

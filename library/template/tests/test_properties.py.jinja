@@ -1,0 +1,49 @@
+"""Property tests: facts that hold for every valid input.
+
+Inputs are bounded so that floating-point rounding stays far below the
+tolerance used here.
+"""
+
+import numpy as np
+from hypothesis import given
+from hypothesis import strategies as st
+from hypothesis.extra import numpy as hnp
+from numpy.typing import NDArray
+
+from {{ package_name }} import moving_average
+
+TOLERANCE = 1e-6
+
+_elements = st.floats(min_value=-1e6, max_value=1e6, allow_nan=False, allow_infinity=False)
+
+
+@st.composite
+def series_and_window(draw: st.DrawFn) -> tuple[NDArray[np.float64], int]:
+    """Draw a one-dimensional series and a window length that fits it."""
+    size = st.integers(min_value=1, max_value=50)
+    values = draw(hnp.arrays(np.float64, size, elements=_elements))
+    window = draw(st.integers(min_value=1, max_value=values.size))
+    return values, window
+
+
+@given(series_and_window())
+def test_output_length_is_size_minus_window_plus_one(
+    case: tuple[NDArray[np.float64], int],
+) -> None:
+    values, window = case
+    assert moving_average(values, window).shape == (values.size - window + 1,)
+
+
+@given(series_and_window())
+def test_each_average_lies_within_its_window(case: tuple[NDArray[np.float64], int]) -> None:
+    values, window = case
+    result = moving_average(values, window)
+    windows = np.lib.stride_tricks.sliding_window_view(values, window)
+    assert np.all(result >= windows.min(axis=1) - TOLERANCE)
+    assert np.all(result <= windows.max(axis=1) + TOLERANCE)
+
+
+@given(series_and_window())
+def test_window_of_one_is_the_identity(case: tuple[NDArray[np.float64], int]) -> None:
+    values, _ = case
+    assert np.allclose(moving_average(values, 1), values, atol=TOLERANCE)

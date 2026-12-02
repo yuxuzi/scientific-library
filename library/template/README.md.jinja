@@ -1,0 +1,40 @@
+# {{ project_name }}
+
+{{ description }}.
+
+## Use
+
+```python
+import numpy as np
+
+from {{ package_name }} import moving_average
+
+moving_average(np.array([1.0, 2.0, 3.0, 4.0]), window=2)  # array([1.5, 2.5, 3.5])
+```
+
+Install from PyPI with `uv add {{ project_name }}` once it is published.
+
+## Develop
+
+```bash
+uv sync
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src/{{ package_name }} tests
+uv run pytest
+uv run mkdocs build --strict
+```
+
+`uv run mkdocs serve` previews the documentation at http://127.0.0.1:8000.
+
+## Layout
+
+- `src/{{ package_name }}/__init__.py`: the public API, listed in `__all__`.
+- `src/{{ package_name }}/smoothing.py`: the NumPy implementation, with numpydoc docstrings and doctests.
+- `src/{{ package_name }}/py.typed`: marks the package as typed for downstream checkers.
+- `tests/`: pytest unit tests and Hypothesis property tests, offline.
+- `docs/`: MkDocs Material pages; the API reference is generated from the docstrings.
+- `.github/workflows/ci.yml`: the same checks on GitHub Actions.
+- `CHANGELOG.md`: user-visible changes, kept under "Unreleased" until a release.
+
+See `AGENTS.md` for the rules coding agents follow in this project.

@@ -1,0 +1,17 @@
+contract = 1
+id = "library"
+name = "Scientific Python library"
+description = "A typed src-layout library with a NumPy function, numpydoc docstrings, doctests, Hypothesis property tests, and MkDocs Material docs built with --strict, on uv."
+version = "1"
+kind = "library"
+status = "stable"
+supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"]
+default_components = []
+optional_components = ["numba"]
+dependencies = ["numpy>=2.0"]
+questions = ["description", "author", "email", "python_version", "license"]
+lifecycle_commands = ["uv sync", "uv run ruff check .", "uv run ruff format --check .", "uv run mypy src/{package} tests", "uv run pytest", "uv run mkdocs build --strict"]
+security_posture = "No secrets, network access, or services are needed. The generated checks run offline: the tests use no network, and mkdocs build writes only to site/. The CI workflow (.github/workflows/ci.yml) is a static file with read-only repository permissions and tags of official GitHub actions that are not pinned to commit hashes. The checks do not scan dependencies or code for security problems, do not publish to PyPI, and do not test the numba component on platforms other than the one that runs them."
+
+[dependency_groups]
+dev = ["hypothesis>=6.100", "mkdocs-material>=9.5", "mkdocstrings[python]>=0.26", "mypy>=1.11", "pytest>=8.0", "ruff>=0.6"]

@@ -1,0 +1,16 @@
+contract = 1
+id = "numba"
+name = "Numba-compiled moving average"
+description = "A numba-compiled moving average in its own module, tested against the NumPy version. Adds the numba dependency."
+version = "1"
+status = "stable"
+compatible_profiles = ["library"]
+dependencies = ["numba>=0.68"]
+paths = [
+    "src/{package}/accelerated.py",
+    "tests/test_accelerated.py",
+    "docs/accelerated.md",
+]
+security_notes = [
+    "numba compiles Python functions to native code when they are first called; it is a large binary dependency with its own release cycle.",
+]

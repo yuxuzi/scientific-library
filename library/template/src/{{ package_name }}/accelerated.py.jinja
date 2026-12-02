@@ -1,0 +1,54 @@
+"""A numba-compiled moving average, equal to ``moving_average`` for valid input."""
+
+from __future__ import annotations
+
+import numba
+import numpy as np
+from numpy.typing import ArrayLike, NDArray
+
+from {{ package_name }}.smoothing import check_window
+
+
+@numba.njit(cache=False)
+def _moving_average_kernel(values: NDArray[np.float64], window: int) -> NDArray[np.float64]:
+    count = values.size - window + 1
+    out = np.empty(count, dtype=np.float64)
+    for i in range(count):
+        total = 0.0
+        for j in range(window):
+            total += values[i + j]
+        out[i] = total / window
+    return out
+
+
+def moving_average_jit(values: ArrayLike, window: int) -> NDArray[np.float64]:
+    """Return the simple moving average, computed by a numba-compiled loop.
+
+    Parameters
+    ----------
+    values : array_like
+        One-dimensional real numbers.
+    window : int
+        Number of consecutive values in each average, at least 1 and at most
+        ``len(values)``.
+
+    Returns
+    -------
+    numpy.ndarray
+        The averages, as a float64 array, with the same values as
+        ``moving_average``.
+
+    Raises
+    ------
+    ValueError
+        If ``values`` is not one-dimensional or ``window`` is out of range.
+
+    Examples
+    --------
+    >>> moving_average_jit([1, 2, 3, 4], window=2)
+    array([1.5, 2.5, 3.5])
+    """
+    arr = np.asarray(values, dtype=np.float64)
+    check_window(arr, window)
+    result: NDArray[np.float64] = _moving_average_kernel(arr, window)
+    return result

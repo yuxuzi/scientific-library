@@ -1,0 +1,24 @@
+"""The numba variant must agree with the NumPy implementation."""
+
+import numpy as np
+import pytest
+from numpy.testing import assert_allclose
+
+from {{ package_name }} import moving_average
+from {{ package_name }}.accelerated import moving_average_jit
+
+
+def test_matches_numpy_version_on_a_known_series() -> None:
+    values = [1.0, 4.0, 2.0, 8.0, 5.0]
+    assert_allclose(moving_average_jit(values, 3), moving_average(values, 3))
+
+
+def test_matches_numpy_version_on_random_input() -> None:
+    rng = np.random.default_rng(0)
+    values = rng.normal(size=200)
+    assert_allclose(moving_average_jit(values, 7), moving_average(values, 7))
+
+
+def test_rejects_window_out_of_range() -> None:
+    with pytest.raises(ValueError, match="window must be between 1 and 3"):
+        moving_average_jit([1.0, 2.0, 3.0], window=4)

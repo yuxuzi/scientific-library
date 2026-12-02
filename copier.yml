@@ -1,0 +1,4 @@
+# Settings and questions shared by every profile. Included by copier.yml.
+_subdirectory: "{{ profile }}/template"
+_templates_suffix: .jinja
+--- !include questions.yml
